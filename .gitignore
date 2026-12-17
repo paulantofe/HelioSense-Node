@@ -43,6 +43,10 @@
 [Bb]uild-*/
 cmake-build-*/
 
+# PlatformIO generated files
+.pio/
+.piolibdeps/
+
 # CMake generated files
 CMakeFiles/
 CMakeCache.txt
@@ -66,3 +70,10 @@ vcpkg_installed/
 # test output & cache
 Testing/
 .cache/
+
+# Generated or machine-specific VS Code files
+.vscode/c_cpp_properties.json
+.vscode/launch.json
+.vscode/tasks.json
+.vscode/settings.json
+.vscode/.browse.c_cpp.db*
