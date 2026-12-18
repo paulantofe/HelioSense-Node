@@ -15,6 +15,8 @@ This is a university project. The code should be modular, clean, and well docume
 - The PlatformIO project is in `firmware/`; run `pio` commands from that directory, not the repository root.
 - Use the PlatformIO (`pio`) terminal workflow for project initialization, dependency management, building, uploading, monitoring, testing, and static analysis.
 - Use modern embedded C++ standards.
+- Place the opening `{` on the same line as the function declaration.
+- Document variables with trailing Doxygen comments in the form `/**< documentation */`.
 - Document each source/header file, public API, private helper function, macro, and state variable with Doxygen where applicable.
 - Organize firmware into clear modules or services, such as sensors, display, tracking, power, connectivity, and storage.
 - Keep sensor, display, and control logic testable and independent from hardware setup where practical.
