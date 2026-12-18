@@ -9,6 +9,15 @@
 #include <stdint.h>
 
 /**
+ * @brief Supported OLED text sizes.
+ */
+enum class TextSize : uint8_t {
+    TEXT_SIZE_SMALL = 1,
+    TEXT_SIZE_MEDIUM = 2,
+    TEXT_SIZE_LARGE = 3
+};
+
+/**
  * @brief Hardware abstraction for an I2C monochrome OLED display.
  *
  * @details This class wraps the underlying OLED library and exposes drawing operations
@@ -57,9 +66,14 @@ public:
      * @brief Draw text into the local display buffer.
      * @param x Horizontal pixel coordinate of the text origin.
      * @param y Vertical pixel coordinate of the text origin.
+     * @param textSize Size of the text to draw.
      * @param text Null-terminated text to draw.
      */
-    void drawText(int16_t x, int16_t y, const char *text);
+    void drawText(
+        int16_t x, 
+        int16_t y, 
+        TextSize textSize, 
+        const char *text);
 
     /**
      * @brief Send the local display buffer to the OLED controller.
