@@ -12,6 +12,7 @@ This is a university project. The code should be modular, clean, and well docume
 ## Firmware
 
 - Use PlatformIO with the Arduino framework and C++.
+- The PlatformIO project is in `firmware/`; run `pio` commands from that directory, not the repository root.
 - Use the PlatformIO (`pio`) terminal workflow for project initialization, dependency management, building, uploading, monitoring, testing, and static analysis.
 - Use modern embedded C++ standards.
 - Document each source/header file, public API, private helper function, macro, and state variable with Doxygen where applicable.
