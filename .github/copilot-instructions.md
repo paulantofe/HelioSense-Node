@@ -1,67 +1,47 @@
 # HelioSense Node Copilot Instructions
 
-## Project Context
+## Repository scope
 
-This is a university project. The code should be modular, clean, and well documented, while following production-oriented engineering practices where practical. Help achieve this goal by designing, implementing, debugging, reviewing, and documenting the firmware.
+- This repository currently contains the `firmware/` PlatformIO project for an ESP32-S3 DevKitC-1 using the Arduino framework and C++.
+- The project is a university weather node, solar tracker, and ambient lamp. Planned hardware includes an OLED/display, AHT20/BMP280 sensors, INA219 power monitor, LDRs, two servos, WS2812 LEDs, buttons, Wi-Fi weather access, and BLE configuration.
+- Keep firmware modular: separate device drivers from application/services and tasks. Do not grow `setup()`/`loop()` into the entire application.
+- Do not add cloud storage or other remote services unless explicitly requested.
 
-## ESP32-S3
+## Build, test, and analysis
 
-- Target the ESP32-S3 as the primary production controller.
-- Prefer standard ESP32 and PlatformIO-compatible libraries.
+Run PlatformIO commands from `firmware\`, not the repository root:
 
-## Firmware
+```powershell
+cd firmware
+pio run -e esp32-s3
+pio run -e esp32-s3 -t upload
+pio device monitor -e esp32-s3
+pio check -e esp32-s3
+pio test -e esp32-s3
+pio test -e esp32-s3 -f <test-name>
+```
 
-- Use PlatformIO with the Arduino framework and C++.
-- The PlatformIO project is in `firmware/`; run `pio` commands from that directory, not the repository root.
-- Use the PlatformIO (`pio`) terminal workflow for project initialization, dependency management, building, uploading, monitoring, testing, and static analysis.
-- Use modern embedded C++ standards.
-- Place the opening `{` on the same line as the function declaration.
-- Document variables with trailing Doxygen comments in the form `/**< documentation */`.
-- Document each source/header file, public API, private helper function, macro, and state variable with Doxygen where applicable.
-- Organize firmware into clear modules or services, such as sensors, display, tracking, power, connectivity, and storage.
-- Keep sensor, display, and control logic testable and independent from hardware setup where practical.
-- Use ESP32 FreeRTOS APIs selectively when background tasks or timing isolation are useful.
-- Avoid putting the complete application in one large `loop()` function.
+`esp32-s3` is the only configured environment in `platformio.ini`; it targets `esp32-s3-devkitc-1` at 115200 baud and currently depends on `adafruit/Adafruit SSD1306`. The repository does not yet contain test cases or a separate formatter/linter configuration. When tests are added under `firmware\test\`, use the `-f` form above to run one PlatformIO test filter.
 
-## Final Concept
+## Architecture
 
-HelioSense Node is a 3D-printed weather node, solar-tracking unit, and ambient desk lamp for nighttime use. It should:
+- `firmware\src\main.cpp` is the application entry point. It initializes serial output and the display, renders the current demo bitmap, then yields with FreeRTOS.
+- `firmware\include\display\` contains public display-facing headers and bitmap assets; `firmware\src\display\` contains the corresponding implementation.
+- The current `OledDisplay` class is a hardware abstraction around Adafruit SSD1306. It owns the display buffer, initializes the shared I2C bus, exposes drawing operations, and only sends pixels to the controller on `refresh()`.
+- The OLED implementation currently owns the board-specific I2C settings: SDA GPIO 8, SCL GPIO 9, 400 kHz, address `0x3C`, 128x64 display, and no reset pin. Preserve this dependency direction: higher-level code should use the wrapper rather than directly coupling to Adafruit SSD1306.
+- The empty `app`, `board`, `devices`, `services`, and `tasks` directories indicate the intended decomposition for future features; add code to the narrowest appropriate module rather than centralizing unrelated hardware logic.
 
-- Use a small solar panel with a rechargeable battery and conservative power handling.
-- Provide two-axis solar tracking using light sensors and servo motors.
-- Display temperature, humidity, pressure, and weather forecasts obtained from a REST API when network connectivity is available.
-- Include an ambient lamp light using WS2812 LEDs.
-- Support local user interaction through buttons.
-- Support a BLE app for setup and configuration.
-- Include safe mechanical limits, low-battery behavior, and fault-aware operation.
+## Code conventions
 
-## Hardware Baseline
+- Document source/header files, public APIs, private helpers, macros, and state variables with Doxygen. Use trailing comments such as `/**< ... */` for member/state variables.
+- Keep hardware-specific constants local to the driver that owns the hardware. Expose behavior through small, testable interfaces.
+- Guard hardware operations when initialization has failed and validate nullable pointers and enum-like inputs, following the defensive checks in `OledDisplay`.
+- Keep display drawing separate from display transfer: update the local buffer through drawing methods and call `refresh()` explicitly.
+- Use standard ESP32/PlatformIO-compatible libraries and modern embedded C++. Use FreeRTOS APIs selectively for timing isolation or background tasks.
 
-This is a planning reference for software work. The project's authoritative hardware documentation will be maintained in `README.md`.
+## Hardware constraints
 
-- ESP32-S3 development board as the primary controller.
-- Protected Li-Ion 18650 cell in an 18650 Battery Holder V3 powerbank/charger module.
-- 6 V, 3.5 W solar panel connected to the V3 charging input through a Schottky diode to prevent reverse current into the panel.
-- Ring of 12 WS2812 addressable LEDs.
-- INA219 current and voltage monitor.
-- AHT20 temperature/humidity sensor and BMP280 pressure sensor on the I2C bus.
-- Four LDR light sensors with resistor voltage dividers connected to ADC inputs.
-- Two MG90S servo motors for two-axis tracking.
-- Schottky diode on the solar-panel positive lead, with suitable current and reverse-voltage ratings.
-
-The V3 module provides regulated 5 V and approximately 3 V outputs for the system. The solar input must remain within the V3 charging-input voltage range; the panel may stop charging in weak sunlight when its voltage falls below the module threshold. Keep servo and WS2812 peak-current demands within the V3 output capability, and use appropriate decoupling and shared grounding.
-
-## Hardware Wiring Summary
-
-This is a high-level software-context summary for code writing, review, and debugging. It is not the source of truth for the project's hardware; the future `README.md` hardware documentation is authoritative.
-
-- Connect the solar-panel positive lead to the V3 charging input through a correctly oriented Schottky diode; connect the panel negative lead directly to V3 IN−.
-- Use the V3 regulated 5 V output for the ESP32-S3 board's 5 V/VIN input, the WS2812 ring, and the MG90S servo supply. Do not feed 5 V into an ESP32-S3 3.3 V pin.
-- Power the INA219, AHT20, BMP280, and LDR voltage dividers from the ESP32-S3 3.3 V rail when their breakout boards support 3.3 V operation.
-- Keep I2C pull-ups at 3.3 V and connect all grounds together.
-- Route servos and WS2812 LEDs as high-current branches separate from the sensor wiring. Add local bulk decoupling, especially near the LED ring and servos.
-
-## Data
-
-- Do not add cloud services or remote data storage unless explicitly requested.
-- Weather information may combine onboard measurements with internet weather data when Wi-Fi is available.
+- The ESP32-S3 and all sensor I2C pull-ups operate at 3.3 V; do not feed 5 V into an ESP32-S3 3.3 V pin.
+- The regulated 5 V rail supplies the ESP32-S3 VIN/5 V input, WS2812 ring, and servo motors. Keep servo/LED peak current separate from sensor wiring and provide local bulk decoupling.
+- The solar panel feeds the charger input through a correctly oriented Schottky diode. Preserve safe mechanical limits, low-battery behavior, and fault-aware handling when implementing tracking or power features.
+- Weather data may combine local measurements with internet data when Wi-Fi is available; local operation should remain meaningful when connectivity is unavailable.
