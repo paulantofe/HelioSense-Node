@@ -63,6 +63,14 @@ public:
         int16_t height);
 
     /**
+     * @brief Draw a circle into the local display buffer.
+     * @param x Horizontal pixel coordinate of the circle center.
+     * @param y Vertical pixel coordinate of the circle center.
+     * @param radius Radius of the circle in pixels.
+     */
+    void drawCircle(int16_t x, int16_t y, int16_t radius);
+
+    /**
      * @brief Draw text into the local display buffer.
      * @param x Horizontal pixel coordinate of the text origin.
      * @param y Vertical pixel coordinate of the text origin.

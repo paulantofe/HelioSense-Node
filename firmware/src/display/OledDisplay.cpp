@@ -67,6 +67,14 @@ void OledDisplay::drawBitmap(
         SSD1306_WHITE);
 }
 
+void OledDisplay::drawCircle(int16_t x, int16_t y, int16_t radius) {
+    if (!initialized_) {
+        return;
+    }
+
+    display_.drawCircle(x, y, radius, SSD1306_WHITE);
+}
+
 void OledDisplay::drawText(
     int16_t x,
     int16_t y,
