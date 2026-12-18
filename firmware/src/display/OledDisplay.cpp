@@ -7,8 +7,7 @@
 
 #include <Wire.h>
 
-namespace
-{
+namespace {
 constexpr uint8_t kI2cSdaPin = 8;
 constexpr uint8_t kI2cSclPin = 9;
 constexpr uint32_t kI2cFrequency = 400000;
