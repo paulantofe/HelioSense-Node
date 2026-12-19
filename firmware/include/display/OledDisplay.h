@@ -71,6 +71,23 @@ public:
     void drawCircle(int16_t x, int16_t y, int16_t radius);
 
     /**
+     * @brief Draw a filled triangle into the local display buffer.
+     * @param x0 Horizontal pixel coordinate of the first vertex.
+     * @param y0 Vertical pixel coordinate of the first vertex.
+     * @param x1 Horizontal pixel coordinate of the second vertex.
+     * @param y1 Vertical pixel coordinate of the second vertex.
+     * @param x2 Horizontal pixel coordinate of the third vertex.
+     * @param y2 Vertical pixel coordinate of the third vertex.
+     */
+    void fillTriangle(
+        int16_t x0,
+        int16_t y0,
+        int16_t x1,
+        int16_t y1,
+        int16_t x2,
+        int16_t y2);
+
+    /**
      * @brief Draw text into the local display buffer.
      * @param x Horizontal pixel coordinate of the text origin.
      * @param y Vertical pixel coordinate of the text origin.

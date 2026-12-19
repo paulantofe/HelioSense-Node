@@ -75,6 +75,20 @@ void OledDisplay::drawCircle(int16_t x, int16_t y, int16_t radius) {
     display_.drawCircle(x, y, radius, SSD1306_WHITE);
 }
 
+void OledDisplay::fillTriangle(
+    int16_t x0,
+    int16_t y0,
+    int16_t x1,
+    int16_t y1,
+    int16_t x2,
+    int16_t y2) {
+    if (!initialized_) {
+        return;
+    }
+
+    display_.fillTriangle(x0, y0, x1, y1, x2, y2, SSD1306_WHITE);
+}
+
 void OledDisplay::drawText(
     int16_t x,
     int16_t y,
@@ -92,6 +106,7 @@ void OledDisplay::drawText(
 
     display_.setTextColor(SSD1306_WHITE);
     display_.setTextSize(textSizeValue);
+    display_.setTextWrap(false); // Overflow is clipped instead of wrapping onto other content.
     display_.setCursor(x, y);
     display_.print(text);
 }

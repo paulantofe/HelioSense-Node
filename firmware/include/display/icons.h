@@ -17,7 +17,8 @@ struct Icon {
 };
 
 /**
- * @brief HelioSense project logo: a sun with an "H" cut-out.
+ * @brief HelioSense project logo core: a sun disc with an "H" cut-out, without rays.
+ * @details The rays are drawn by DisplayService (Animation::ROTATING_RAYS) so they can rotate.
  */
 extern const Icon heliosenseLogoIcon;
 
