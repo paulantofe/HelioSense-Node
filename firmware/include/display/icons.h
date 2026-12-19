@@ -17,6 +17,11 @@ struct Icon {
 };
 
 /**
+ * @brief HelioSense project logo: a sun with an "H" cut-out.
+ */
+extern const Icon heliosenseLogoIcon;
+
+/**
  * @brief Thermometer icon.
  */
 extern const Icon thermometerIcon;
